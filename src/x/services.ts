@@ -1,4 +1,12 @@
 import { ApiRequestError, TweetV2, TweetV2PaginableTimelineResult, TwitterApi, UserV2, ListV2, InlineErrorV2, EUploadMimeType } from 'twitter-api-v2';
+import {
+  getHermesTweet,
+  getHermesUserByUsername,
+  getHermesUserMentions,
+  getHermesUserTweets,
+  searchHermesTweets,
+  shouldUseHermesReadBackend,
+} from './hermes.js';
 
 /**
  * Twitter service for interacting with the Twitter API
@@ -60,6 +68,10 @@ export class TwitterService {
    */
   public async getUserTweets(userId: string, paginationToken?: string, exclude?: ('retweets' | 'replies')[], maxResults?: number): Promise<TweetV2[] | InlineErrorV2[] | ApiRequestError | string> {
     try {
+      if (shouldUseHermesReadBackend()) {
+        return await getHermesUserTweets(userId, paginationToken, exclude);
+      }
+
       const client = this.getClient();
       const tweets = await client.v2.userTimeline(userId, {
         exclude: exclude ?? ["retweets", "replies"],
@@ -86,6 +98,10 @@ export class TwitterService {
    */
   public async getTweet(tweetId: string): Promise<TweetV2 | ApiRequestError> {
     try {
+      if (shouldUseHermesReadBackend()) {
+        return await getHermesTweet(tweetId) as TweetV2;
+      }
+
       const client = this.getClient();
       const result = await client.v2.singleTweet(tweetId);
       return result.data;
@@ -104,6 +120,10 @@ export class TwitterService {
    */
   public async getUserMentionTimeline(userId: string, paginationToken?: string, maxResults?: number): Promise<TweetV2PaginableTimelineResult | ApiRequestError> {
     try {
+      if (shouldUseHermesReadBackend()) {
+        return await getHermesUserMentions(userId, paginationToken) as unknown as TweetV2PaginableTimelineResult;
+      }
+
       const client = this.getClient();
       const mentions = await client.v2.userMentionTimeline(userId, {
         max_results: maxResults || 10,
@@ -275,6 +295,10 @@ export class TwitterService {
    */
   public async getUserByUsername(username: string): Promise<UserV2 | ApiRequestError> {
     try {
+      if (shouldUseHermesReadBackend()) {
+        return await getHermesUserByUsername(username) as UserV2;
+      }
+
       const client = this.getClient();
       const result = await client.v2.userByUsername(username);
       return result.data;
@@ -292,6 +316,10 @@ export class TwitterService {
    */
   public async searchTweets(query: string, maxResults: number = 10): Promise<TweetV2[] | ApiRequestError> {
     try {
+      if (shouldUseHermesReadBackend()) {
+        return await searchHermesTweets(query, maxResults) as TweetV2[];
+      }
+
       const client = this.getClient();
       const result = await client.v2.search(query, {
         max_results: maxResults,
