@@ -5,12 +5,10 @@ startCommand:
   configSchema:
     # JSON Schema defining the configuration options for the MCP.
     type: object
-    required:
-      - xApiKey
-      - xApiSecret
-      - xAccessToken
-      - xAccessSecret
     properties:
+      xReadBackend:
+        type: string
+        description: Optional read backend, set to hermes or xquik for Hermes Tweet/Xquik reads
       xApiKey:
         type: string
         description: X API Key for Twitter API Authentication
@@ -23,6 +21,18 @@ startCommand:
       xAccessSecret:
         type: string
         description: X Access Secret for Twitter API Authentication
+      hermesTweetApiKey:
+        type: string
+        description: Hermes Tweet API key for optional read backend
+      xquikApiKey:
+        type: string
+        description: Xquik API key fallback for optional read backend
+      hermesTweetBaseUrl:
+        type: string
+        description: Optional Hermes Tweet API base URL
+      hermesTweetTimeoutMs:
+        type: string
+        description: Optional Hermes Tweet request timeout in milliseconds
   commandFunction:
     # A JS function that produces the CLI command based on the given config to start the MCP on stdio.
     |-
@@ -30,14 +40,21 @@ startCommand:
       command: 'node',
       args: ['dist/index.js'],
       env: {
+        X_V2_READ_BACKEND: config.xReadBackend,
         TWITTER_API_KEY: config.xApiKey,
         TWITTER_API_KEY_SECRET: config.xApiSecret,
         TWITTER_ACCESS_TOKEN: config.xAccessToken,
-        TWITTER_ACCESS_TOKEN_SECRET: config.xAccessSecret
+        TWITTER_ACCESS_TOKEN_SECRET: config.xAccessSecret,
+        HERMES_TWEET_API_KEY: config.hermesTweetApiKey,
+        XQUIK_API_KEY: config.xquikApiKey,
+        HERMES_TWEET_BASE_URL: config.hermesTweetBaseUrl,
+        HERMES_TWEET_TIMEOUT_MS: config.hermesTweetTimeoutMs
       }
     })
   exampleConfig:
+    xReadBackend: hermes
     xApiKey: dummy_api_key
     xApiSecret: dummy_api_secret
     xAccessToken: dummy_access_token
     xAccessSecret: dummy_access_secret
+    hermesTweetApiKey: dummy_hermes_tweet_api_key

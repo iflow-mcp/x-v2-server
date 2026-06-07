@@ -99,6 +99,34 @@ TWITTER_ACCESS_TOKEN=your_access_token
 TWITTER_ACCESS_TOKEN_SECRET=your_access_token_secret
 ```
 
+### Optional Hermes Tweet Read Backend
+
+The server can use Hermes Tweet/Xquik for read tools when X API credentials are
+not available. X API credentials remain the default when they are configured,
+and all write tools still use the X API client.
+
+```
+X_V2_READ_BACKEND=hermes
+HERMES_TWEET_API_KEY=your_hermes_tweet_api_key
+```
+
+Supported read tools:
+
+- `get_tweets_by_userid`
+- `get_tweet_by_id`
+- `get_user_mentions`
+- `get_user_by_username`
+- `search_tweets`
+
+Optional overrides:
+
+```
+XQUIK_API_KEY=your_xquik_api_key
+HERMES_TWEET_BASE_URL=https://xquik.com
+XQUIK_BASE_URL=https://xquik.com
+HERMES_TWEET_TIMEOUT_MS=30000
+```
+
 ## Development
 
 ```
